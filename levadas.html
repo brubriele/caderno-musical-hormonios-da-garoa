@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f3ed"><title>Caderno de Levadas · Hormônios da Garoa</title><link rel="stylesheet" href="/levadas.css"></head>
 <body><main class="shell">
-<header class="topbar"><a class="back" href="/">← Caderno Musical</a><span class="edition">LABORATÓRIO RÍTMICO · VERSÃO 4</span></header>
+<header class="topbar"><a class="back" href="/">← Caderno Musical</a><span class="edition">LABORATÓRIO RÍTMICO · VERSÃO 5</span></header>
 <section class="intro"><p class="eyebrow">Hormônios da Garoa</p><h1>Caderno de<br><span>levadas.</span></h1><p class="lead">Desenhe cada batida, escolha a mão e dê um nome para o som: qui, tum, pá, tá… A grade vira uma partitura visual do ritmo.</p></section>
 <section id="disabled" class="notice" hidden>Esta experiência está desativada neste ambiente. Ative a opção do Caderno de Levadas nas variáveis de Preview.</section>
 <div id="app" hidden>
@@ -14,10 +14,11 @@
 <label class="field">Ritmo / tradição<input id="family" maxlength="60" placeholder="Ex.: Maracatu"></label>
 <label class="field">Compasso<select id="meter"><option value="12/8" selected>12/8</option><option value="6/8">6/8</option><option value="4/4">4/4</option><option value="2/4">2/4</option><option value="3/4">3/4</option></select></label>
 <label class="field">Quantidade de compassos<select id="bars"><option value="1">1 compasso</option><option value="2" selected>2 compassos</option><option value="3">3 compassos</option><option value="4">4 compassos</option></select></label>\n<label class="field">Andamento (BPM)<input id="bpm" type="number" min="30" max="240" value="100"></label>
+<label class="field">Som da pulsação<select id="sound"><option value="click">Clique de metrônomo</option><option value="agogo">Agogô</option><option value="alfaia">Alfaia / surdo</option><option value="timbal">Timbal</option><option value="tamborim">Tamborim</option></select></label>
 <label class="field wide">Observações<textarea id="notes" rows="2" placeholder="Dinâmica, sensação, variações, referência…"></textarea></label></div>
 <div class="notation-head"><div><p class="eyebrow">02 / Grade de execução</p><h3>Marque o golpe e escreva o nome do acento.</h3></div><p class="legend"><span class="legend-r">D</span> mão direita <span class="legend-l">E</span> mão esquerda</p></div>
 <div class="grid-wrap"><table id="rhythm-grid" class="hand-grid" aria-label="Grade de execução por mão"></table></div>
-<div class="editor-help">Cada compasso aparece separado na grade. Toque no + para incluir um golpe e escreva seu nome (qui, tum, pá…). O andamento define a pulsação; a subdivisão recebe cliques mais suaves.</div>\n<div class="transport"><button class="button primary" id="play" type="button">▶ Tocar</button><span id="play-status" class="play-status">Pronto para tocar · 100 BPM</span></div>
+<div class="editor-help">Cada compasso aparece separado na grade. Toque no + para incluir um golpe e escreva seu nome (qui, tum, pá…). O andamento define a pulsação; escolha um timbre para ouvir a levada. O clique principal e as subdivisões terão intensidades diferentes.</div>\n<div class="transport"><button class="button primary" id="play" type="button">▶ Tocar</button><span id="play-status" class="play-status">Pronto para tocar · 100 BPM</span></div>
 <div class="actions"><button class="button secondary" id="clear">Limpar grade</button><button class="button primary" id="save">Salvar levada</button></div><p class="feedback" id="feedback" role="status" aria-live="polite"></p>
 </section>
 <section class="library"><div class="section-title"><div><p class="eyebrow">03 / Biblioteca local</p><h2>Levadas salvas</h2></div><span class="step-count" id="saved-count">0 salvas</span></div><div id="saved-list" class="saved-list"></div>
