@@ -1,5 +1,5 @@
 const FLAG_ENABLED = import.meta.env.VITE_FEATURE_CADERNO_LEVADAS === 'true';
-const STORAGE_KEY='hg.caderno-levadas.v4', OLD_STORAGE_KEY='hg.caderno-levadas.v3', FORMAT='hormonios-da-garoa.caderno-levadas', SCHEMA_VERSION=4;
+const STORAGE_KEY='hg.caderno-levadas.v5', OLD_STORAGE_KEY='hg.caderno-levadas.v4', FORMAT='hormonios-da-garoa.caderno-levadas', SCHEMA_VERSION=5;
 const $=id=>document.getElementById(id), app=$('app'),disabled=$('disabled');
 if(!FLAG_ENABLED)disabled.hidden=false;
 else{
@@ -19,6 +19,7 @@ else{
   try{
    let v=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');if(Array.isArray(v))return v;
    v=JSON.parse(localStorage.getItem(OLD_STORAGE_KEY)||'null');
+   if(!Array.isArray(v))v=JSON.parse(localStorage.getItem('hg.caderno-levadas.v3')||'null');
    if(!Array.isArray(v))v=JSON.parse(localStorage.getItem('hg.caderno-levadas.v2')||'[]');
    if(Array.isArray(v)&&v.length){const migrated=v.map(fromLegacy);localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated));return migrated}
    return [];
@@ -56,14 +57,23 @@ else{
  }
  function load(id){
   const r=records.find(x=>x.id===id);if(!r)return;stop();
-  editingId=id;$('name').value=r.name;$('instrument').value=r.instrument||'';$('family').value=r.family||'';$('meter').value=r.meter;$('bars').value=String(r.bars||1);$('bpm').value=r.bpm||100;$('notes').value=r.notes||'';
+  editingId=id;$('name').value=r.name;$('instrument').value=r.instrument||'';$('family').value=r.family||'';$('meter').value=r.meter;$('bars').value=String(r.bars||1);$('bpm').value=r.bpm||100;$('sound').value=r.sound||'click';$('notes').value=r.notes||'';
   const legacy=fromLegacy(r),n=totalSteps();cells=makeCells(n);legacy.pattern.slice(0,n).forEach((c,i)=>cells[i]={right:c.right||'',left:c.left||''});
   renderGrid();$('save').textContent='Atualizar levada';$('feedback').textContent='Editando: '+r.name;window.scrollTo({top:0,behavior:'smooth'});
  }
- function clearEditor(){stop();editingId=null;$('name').value='';$('instrument').value='';$('family').value='';$('meter').value='12/8';$('bars').value='2';$('bpm').value=100;$('notes').value='';$('save').textContent='Salvar levada';$('feedback').textContent='';resizeCells(totalSteps());renderGrid()}
+ function clearEditor(){stop();editingId=null;$('name').value='';$('instrument').value='';$('family').value='';$('meter').value='12/8';$('bars').value='2';$('bpm').value=100;$('sound').value='click';$('notes').value='';$('save').textContent='Salvar levada';$('feedback').textContent='';resizeCells(totalSteps());renderGrid()}
  function remove(id){const r=records.find(x=>x.id===id);if(!r||!confirm('Excluir a levada “'+r.name+'”?'))return;records=records.filter(x=>x.id!==id);persist();renderList();if(editingId===id)clearEditor()}
- function tick(time,strong){
-  const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(strong?1250:820,time);gain.gain.setValueAtTime(0.0001,time);gain.gain.exponentialRampToValueAtTime(strong?0.22:0.11,time+0.003);gain.gain.exponentialRampToValueAtTime(0.0001,time+0.045);osc.connect(gain);gain.connect(audio.destination);osc.start(time);osc.stop(time+0.05);
+ function tick(time,strong,kind=$('sound').value){
+  const master=audio.createGain();master.gain.setValueAtTime(strong?0.72:0.42,time);master.connect(audio.destination);
+  const tone=(frequency,type,duration,level,detune=0)=>{
+   const osc=audio.createOscillator(),gain=audio.createGain();osc.type=type;osc.frequency.setValueAtTime(frequency,time);osc.detune.setValueAtTime(detune,time);gain.gain.setValueAtTime(0.0001,time);gain.gain.exponentialRampToValueAtTime(level,time+0.004);gain.gain.exponentialRampToValueAtTime(0.0001,time+duration);osc.connect(gain);gain.connect(master);osc.start(time);osc.stop(time+duration+0.01);
+  };
+  if(kind==='agogo'){tone(strong?1046:784,'sine',0.19,0.8);tone(strong?1568:1175,'sine',0.14,0.28,5)}
+  else if(kind==='alfaia'){tone(strong?82:108,'sine',strong?0.22:0.13,1);tone(strong?164:216,'triangle',0.075,0.22)}
+  else if(kind==='timbal'){tone(strong?230:310,'triangle',0.13,0.8);tone(strong?460:620,'sine',0.07,0.28)}
+  else if(kind==='tamborim'){tone(strong?1480:1120,'sine',0.075,0.9);tone(strong?2200:1760,'triangle',0.035,0.18)}
+  else tone(strong?1450:950,'sine',0.055,0.7);
+  setTimeout(()=>master.disconnect(),350);
  }
  function schedule(){
   const {group}=info(),bpmValue=bpm(),subdivision=60/bpmValue/group,steps=totalSteps();
@@ -77,26 +87,37 @@ else{
  }
  async function play(){
   const tempo=Number($('bpm').value);if(!Number.isFinite(tempo)||tempo<30||tempo>240){$('feedback').textContent='Informe um andamento entre 30 e 240 BPM para tocar.';return}
-  if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();
-  await audio.resume();playIndex=0;nextTime=audio.currentTime+0.04;timer=setInterval(schedule,25);$('play').textContent='■ Parar';$('play-status').textContent='Tocando · '+bpm()+' BPM';
+  try{
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)throw new Error('Este navegador não oferece suporte ao áudio Web.');
+   if(!audio||audio.state==='closed')audio=new AudioContextClass();
+   await audio.resume();
+   if(audio.state!=='running')throw new Error('O navegador manteve o áudio bloqueado. Toque novamente em Tocar e confira se o celular não está no silencioso.');
+   // Primeiro som imediato: confirma que o áudio foi liberado pelo toque do usuário.
+   tick(audio.currentTime+0.025,true);
+   playIndex=0;nextTime=audio.currentTime+0.16;timer=setInterval(schedule,25);
+   $('play').textContent='■ Parar';$('play-status').textContent='Áudio ativo · '+bpm()+' BPM · '+$('sound').selectedOptions[0].text;
+   $('feedback').textContent='';
+  }catch(error){stop();$('play-status').textContent='Não foi possível iniciar o áudio';$('feedback').textContent=error.message||'Falha ao iniciar o áudio.'}
  }
  function stop(){if(timer!==null){clearInterval(timer);timer=null}if($('play'))$('play').textContent='▶ Tocar';if($('play-status'))$('play-status').textContent='Pronto para tocar · '+bpm()+' BPM';$('rhythm-grid')?.querySelectorAll('.playing-step').forEach(el=>el.classList.remove('playing-step'))}
  $('play').addEventListener('click',()=>timer===null?play():stop());
  $('meter').addEventListener('change',()=>{stop();resizeCells(totalSteps());renderGrid()});
+ $('sound').addEventListener('change',()=>{if(timer!==null){stop();play()}else $('play-status').textContent='Som selecionado · '+$('sound').selectedOptions[0].text});
  $('bars').addEventListener('change',()=>{stop();resizeCells(totalSteps());renderGrid()});
  $('bpm').addEventListener('change',()=>{if(timer!==null){stop();play()}else $('play-status').textContent='Pronto para tocar · '+bpm()+' BPM'});
  $('clear').addEventListener('click',()=>{stop();cells=makeCells(totalSteps());renderGrid()});
  $('save').addEventListener('click',()=>{
   const name=$('name').value.trim();if(!name){$('feedback').textContent='Dê um nome para a levada antes de salvar.';return}
   const tempo=bpm(),now=new Date().toISOString(),old=records.find(r=>r.id===editingId);
-  const record={id:editingId||crypto.randomUUID(),name,instrument:$('instrument').value.trim(),family:$('family').value.trim(),meter:$('meter').value,bars:+$('bars').value,bpm:tempo,notes:$('notes').value.trim(),unit:'eighth',notation:'two-hand-accent-grid',pattern:cells.map(c=>({right:c.right.trim(),left:c.left.trim()})),createdAt:old?.createdAt||now,updatedAt:now};
+  const record={id:editingId||crypto.randomUUID(),name,instrument:$('instrument').value.trim(),family:$('family').value.trim(),meter:$('meter').value,bars:+$('bars').value,bpm:tempo,sound:$('sound').value,notes:$('notes').value.trim(),unit:'eighth',notation:'two-hand-accent-grid',pattern:cells.map(c=>({right:c.right.trim(),left:c.left.trim()})),createdAt:old?.createdAt||now,updatedAt:now};
   records=old?records.map(r=>r.id===editingId?record:r):[...records,record];persist();renderList();$('feedback').textContent='Levada salva neste dispositivo.';editingId=null;$('save').textContent='Salvar levada';
  });
- $('export').addEventListener('click',()=>{const data={format:FORMAT,schemaVersion:SCHEMA_VERSION,notation:'two-hand-accent-grid',exportedAt:new Date().toISOString(),records};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='caderno-levadas-v4-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
+ $('export').addEventListener('click',()=>{const data={format:FORMAT,schemaVersion:SCHEMA_VERSION,notation:'two-hand-accent-grid',exportedAt:new Date().toISOString(),records};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='caderno-levadas-v5-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
  $('import').addEventListener('change',async e=>{
   const file=e.target.files?.[0];if(!file)return;
   try{
-   const d=JSON.parse(await file.text());if(d.format!==FORMAT||!Array.isArray(d.records)||![2,3,4].includes(d.schemaVersion))throw Error('Formato não reconhecido. Use um JSON exportado pelo Caderno de Levadas.');
+   const d=JSON.parse(await file.text());if(d.format!==FORMAT||!Array.isArray(d.records)||![2,3,4,5].includes(d.schemaVersion))throw Error('Formato não reconhecido. Use um JSON exportado pelo Caderno de Levadas.');
    const incoming=d.records.map(fromLegacy),valid=incoming.filter(r=>{const bars=Number(r.bars||1);return r&&typeof r.id==='string'&&typeof r.name==='string'&&meters[r.meter]&&Number.isInteger(bars)&&bars>=1&&bars<=4&&Array.isArray(r.pattern)&&r.pattern.length===meters[r.meter].steps*bars&&r.pattern.every(c=>typeof c.right==='string'&&typeof c.left==='string')});
    if(valid.length!==incoming.length)throw Error('O arquivo contém registros inválidos.');const merged=new Map(records.map(r=>[r.id,r]));valid.forEach(r=>merged.set(r.id,r));records=[...merged.values()];persist();renderList();$('feedback').textContent=valid.length+' levada(s) importada(s).';
   }catch(err){$('feedback').textContent=err.message||'Não foi possível importar.'}finally{e.target.value=''}
