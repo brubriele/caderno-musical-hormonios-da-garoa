@@ -1,55 +1,23 @@
 <!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f7f3ed">
-<title>Caderno de Levadas · Hormônios da Garoa</title>
-<link rel="stylesheet" href="/levadas.css">
-</head>
-<body>
-<main class="shell">
-  <header class="topbar">
-    <a class="back" href="/" aria-label="Voltar ao Caderno Musical">← Caderno Musical</a>
-    <span class="edition">LABORATÓRIO RÍTMICO · VERSÃO EXPERIMENTAL</span>
-  </header>
-  <section class="intro">
-    <p class="eyebrow">Hormônios da Garoa</p>
-    <h1>Caderno de<br><span>levadas.</span></h1>
-    <p class="lead">Monte ritmos visualmente, marque os acentos e guarde cada padrão para levar ao ensaio.</p>
-  </section>
-  <section id="disabled" class="notice" hidden>Esta experiência está desativada neste ambiente. Ative a feature flag <code>VITE_FEATURE_CADERNO_LEVADAS=true</code> para acessar.</section>
-  <div id="app" hidden>
-    <section class="editor panel">
-      <div class="section-title"><div><p class="eyebrow">01 / Novo padrão</p><h2>Desenhe a levada</h2></div><span class="step-count" id="step-count">12 pulsos</span></div>
-      <div class="fields">
-        <label class="field wide">Nome da levada<input id="name" maxlength="90" placeholder="Ex.: Maracatu base"></label>
-        <label class="field">Naipe / instrumento<input id="instrument" maxlength="60" placeholder="Ex.: Surdo de 1ª"></label>
-        <label class="field">Família rítmica<input id="family" maxlength="60" placeholder="Ex.: Maracatu"></label>
-        <label class="field">Compasso<select id="meter"><option value="12/8" selected>12/8</option><option value="6/8">6/8</option><option value="4/4">4/4</option><option value="2/4">2/4</option><option value="3/4">3/4</option></select></label>
-        <label class="field">Andamento (BPM)<input id="bpm" type="number" min="30" max="240" placeholder="Opcional"></label>
-        <label class="field wide">Contexto / observações<textarea id="notes" rows="2" placeholder="Como tocar, sensação, dinâmica, referência…"></textarea></label>
-      </div>
-      <div class="notation-head"><div><p class="eyebrow">02 / Grade rítmica</p><h3>Toque nos tempos para alternar som e pausa.</h3></div><p class="legend"><span class="legend-hit">●</span> som <span class="legend-rest">—</span> pausa <span class="legend-accent">▲</span> acento</p></div>
-      <div class="grid-wrap"><div id="rhythm-grid" class="rhythm-grid" aria-label="Editor de células rítmicas"></div></div>
-      <div class="editor-help">Cada grupo representa uma divisão do compasso. Toque no círculo para som/pausa e use “Acento” para destacar o ataque.</div>
-      <div class="actions">
-        <button class="button secondary" id="clear">Limpar grade</button>
-        <button class="button primary" id="save">Salvar levada</button>
-      </div>
-      <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-    </section>
-    <section class="library">
-      <div class="section-title"><div><p class="eyebrow">03 / Biblioteca local</p><h2>Suas levadas</h2></div><span class="step-count" id="saved-count">0 salvas</span></div>
-      <div id="saved-list" class="saved-list"></div>
-      <div class="export-bar panel">
-        <div><p class="eyebrow">04 / Portabilidade</p><h3>Seus dados são seus.</h3><p>Exporte um JSON para compartilhar comigo ou importe um arquivo para continuar de onde parou.</p></div>
-        <div class="export-actions"><button class="button primary" id="export">Exportar JSON ↓</button><label class="button secondary import-button">Importar JSON ↑<input id="import" type="file" accept="application/json,.json" hidden></label></div>
-      </div>
-    </section>
-    <footer>Os registros ficam salvos neste navegador. Exporte o JSON para manter uma cópia e transportar os dados entre dispositivos.</footer>
-  </div>
-</main>
-<script type="module" src="/levadas.js"></script>
-</body>
-</html>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f3ed"><title>Caderno de Levadas · Hormônios da Garoa</title><link rel="stylesheet" href="/levadas.css"></head>
+<body><main class="shell">
+<header class="topbar"><a class="back" href="/" aria-label="Voltar ao Caderno Musical">← Caderno Musical</a><span class="edition">LABORATÓRIO RÍTMICO · VERSÃO 2</span></header>
+<section class="intro"><p class="eyebrow">Hormônios da Garoa</p><h1>Caderno de<br><span>levadas.</span></h1><p class="lead">Desenhe a levada por mãos e subdivisões, como um mapa de execução. Salve seus padrões e exporte a coleção.</p></section>
+<section id="disabled" class="notice" hidden>Esta experiência está desativada neste ambiente. Ative a feature flag <code>VITE_FEATURE_CADERNO_LEVADAS=true</code> para acessar.</section>
+<div id="app" hidden><section class="editor panel">
+<div class="section-title"><div><p class="eyebrow">01 / Novo padrão</p><h2>Desenhe a levada</h2></div><span class="step-count" id="step-count">12 subdivisões</span></div>
+<div class="fields">
+<label class="field wide">Nome da levada<input id="name" maxlength="90" placeholder="Ex.: Bembé"></label>
+<label class="field">Naipe / instrumento<input id="instrument" maxlength="60" placeholder="Ex.: Alfaia"></label>
+<label class="field">Família rítmica<input id="family" maxlength="60" placeholder="Ex.: Bembé"></label>
+<label class="field">Compasso<select id="meter"><option value="12/8" selected>12/8</option><option value="6/8">6/8</option><option value="4/4">4/4</option><option value="2/4">2/4</option><option value="3/4">3/4</option></select></label>
+<label class="field">Andamento (BPM)<input id="bpm" type="number" min="30" max="240" placeholder="Opcional"></label>
+<label class="field wide">Contexto / observações<textarea id="notes" rows="2" placeholder="Dinâmica, sensação, referência, variações…"></textarea></label></div>
+<div class="notation-head"><div><p class="eyebrow">02 / Mapa de execução</p><h3>Marque em qual subdivisão cada mão toca.</h3></div><p class="legend"><span class="legend-r">R</span> mão direita <span class="legend-l">L</span> mão esquerda</p></div>
+<div class="grid-wrap"><table id="rhythm-grid" class="hand-grid" aria-label="Editor de levada por mão"></table></div>
+<div class="editor-help">Toque em uma célula da linha Right ou Left para alternar a marcação. As colunas mostram os tempos e suas subdivisões. É permitido marcar as duas mãos na mesma subdivisão.</div>
+<div class="actions"><button class="button secondary" id="clear">Limpar grade</button><button class="button primary" id="save">Salvar levada</button></div><p class="feedback" id="feedback" role="status" aria-live="polite"></p></section>
+<section class="library"><div class="section-title"><div><p class="eyebrow">03 / Biblioteca local</p><h2>Suas levadas</h2></div><span class="step-count" id="saved-count">0 salvas</span></div><div id="saved-list" class="saved-list"></div>
+<div class="export-bar panel"><div><p class="eyebrow">04 / Portabilidade</p><h3>Seus dados são seus.</h3><p>Exporte um JSON para compartilhar comigo ou importe um arquivo para continuar de onde parou.</p></div><div class="export-actions"><button class="button primary" id="export">Exportar JSON ↓</button><label class="button secondary import-button">Importar JSON ↑<input id="import" type="file" accept="application/json,.json" hidden></label></div></div></section>
+<footer>Os registros ficam salvos neste navegador. Exporte o JSON para manter uma cópia e transportar os dados entre dispositivos.</footer></div></main><script type="module" src="/levadas.js"></script></body></html>
